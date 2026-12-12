@@ -127,6 +127,7 @@
 
   <div class="rules">
     <b>當天 23:59 前訂，隔天 18:00 前送達。</b>週三、週六、週日不外送。<br>
+    外送請記得留下<b>姓名、電話、地址（大樓名字、戶號）</b>，謝謝。<br>
     勾好要的菜和數量，按「送出到 LINE」就會把整理好的訂單傳給綠格子。
     <div class="eta" id="eta"></div>
   </div>
@@ -165,21 +166,22 @@
         <label><input type="radio" name="mode" value="pickup">攤位自取</label>
       </div>
       <div class="eta" id="eta2" style="margin-top:8px"></div>
+      <p class="hint" id="deliverHint" style="color:#9A4513;font-size:14px;font-weight:600">外送請記得留下姓名、電話、地址（大樓名字、戶號），謝謝。</p>
     </div>
 
     <div class="field">
-      <label for="who">怎麼稱呼你</label>
-      <input type="text" id="who" maxlength="20" placeholder="例如：林小姐、302 王太太" autocomplete="name">
+      <label for="who">姓名</label>
+      <input type="text" id="who" maxlength="20" placeholder="例如：林小姐" autocomplete="name">
     </div>
 
     <div class="field">
-      <label for="phone">手機號碼</label>
+      <label for="phone">電話（手機）</label>
       <input type="tel" id="phone" maxlength="13" placeholder="例如：0912-345-678" autocomplete="tel" inputmode="tel">
     </div>
 
-    <div class="field">
-      <label class="check"><input type="checkbox" id="first"> 我是第一次訂，要附上送貨地址</label>
-      <input type="text" id="addr" maxlength="80" placeholder="送貨地址（含樓層）" style="display:none;margin-top:6px" autocomplete="street-address">
+    <div class="field" id="addrField">
+      <label for="addr">地址（大樓名字、戶號）</label>
+      <input type="text" id="addr" maxlength="80" placeholder="例如：○○路 12 號 ○○大樓 A 棟 5 樓之 2" autocomplete="street-address">
     </div>
 
     <div class="field">
@@ -458,10 +460,10 @@ function buildMessage(){
   const r = calc(), m = mode(), e = etaText(m);
   const out = ['【綠格子 線上訂菜】'];
   const who = $('#who').value.trim();
-  out.push('稱呼：' + (who || '（未填）'));
-  out.push('手機：' + (fmtPhone($('#phone').value) || '（未填）'));
+  out.push('姓名：' + (who || '（未填）'));
+  out.push('電話：' + (fmtPhone($('#phone').value) || '（未填）'));
   out.push((m === 'pickup' ? '自取：' : '外送：') + e.short);
-  if (m === 'deliver' && $('#first').checked) out.push('第一次訂購，地址：' + ($('#addr').value.trim() || '（未填）'));
+  if (m === 'deliver') out.push('地址：' + ($('#addr').value.trim() || '（未填）'));
   out.push('－－－－－－－－－－');
   for (const { it, q } of r.lines) out.push(`${it.name} ${qtyText(it, q)}` + (it.sw ? `（秤重 $${it.price}/斤）` : ''));
   if (r.lines.length) out.push('－－－－－－－－－－');
@@ -483,18 +485,18 @@ function buildMessage(){
 function validate(){
   const r = calc();
   if (!r.count && !r.pre.length) return '購物籃是空的，先回去選菜。';
-  if (!$('#who').value.trim()) return '請填稱呼，綠格子才知道是誰訂的。';
-  if (!$('#phone').value.trim()) return '請填手機號碼，送貨或缺貨時才聯絡得到你。';
+  if (!$('#who').value.trim()) return '請填姓名。';
+  if (!$('#phone').value.trim()) return '請填電話，送貨或缺貨時才聯絡得到你。';
   if (!/^09\d{8}$/.test(digits($('#phone').value))) return '手機號碼格式不對，請填 09 開頭的 10 碼數字。';
-  if (mode() === 'deliver' && $('#first').checked && $('#addr').value.trim().length < 6) return '第一次訂購請填完整送貨地址。';
+  if (mode() === 'deliver' && $('#addr').value.trim().length < 6) return '外送請填完整地址（大樓名字、戶號）。';
   return '';
 }
 function renderCart(){
   const m = mode(), e = etaText(m);
   $('#eta2').textContent = e.short + (m === 'deliver' && e.warn ? '（遇不外送日，順延）' : '');
   $('#eta2').classList.toggle('warn', m === 'deliver' && e.warn);
-  $('#addr').style.display = $('#first').checked && m === 'deliver' ? 'block' : 'none';
-  $('#first').closest('.field').style.display = m === 'deliver' ? '' : 'none';
+  $('#addrField').style.display = m === 'deliver' ? '' : 'none';
+  $('#deliverHint').style.display = m === 'deliver' ? '' : 'none';
   $('#msg').textContent = buildMessage();
   $('#err').textContent = '';
 }
