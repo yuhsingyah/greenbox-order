@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>綠格子・線上訂菜單</title>
+<link rel="icon" href="images/logo.jpg">
+<style>
+  :root{
+    --bg:#F6F1E4; --card:#FFFDF7; --line:#E4DCC6; --ink:#33402B; --muted:#7A7F6E;
+    --green:#5F8250; --green-d:#3F5A35; --green-l:#E5EEDC; --carrot:#D9702E; --carrot-l:#FBE7D6;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding-bottom:96px}
+  button,input,textarea{font:inherit;color:inherit}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  header{display:flex;gap:14px;align-items:center;padding:18px 0 10px}
+  header img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex:none}
+  header h1{margin:0;font-size:22px;letter-spacing:.06em}
+  header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  header a{color:inherit}
+
+  .rules{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:8px 0 14px;font-size:14px}
+  .rules b{color:var(--green-d)}
+  .eta{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--green-l);font-weight:600;color:var(--green-d)}
+  .eta.warn{background:var(--carrot-l);color:#9A4513}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--carrot);color:#fff;font-weight:600;vertical-align:2px}
+  .tag.g{background:var(--green)}
+
+  /* 最上方四格 */
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  @media (min-width:640px){ .tiles{grid-template-columns:repeat(4,1fr)} }
+  .tile{position:relative;display:block;width:100%;padding:0;border:0;border-radius:var(--r);overflow:hidden;aspect-ratio:1/1;cursor:pointer;text-align:left;background:var(--green-l)}
+  .tile img{width:100%;height:100%;object-fit:cover;display:block}
+  .tile .ph{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:54px;background:linear-gradient(135deg,#E5EEDC,#CFE0C0)}
+  .tile.noimg .ph{display:flex}
+  .tile.noimg img{display:none}
+  .tile.deal{outline:3px solid var(--carrot);outline-offset:-3px}
+  .tile.deal .ph{background:linear-gradient(135deg,#FBE7D6,#F4C9A3)}
+  .tile .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));line-height:1.3}
+  .tile .cap b{display:block;font-size:15px}
+  .tile .cap span{font-size:12px;opacity:.95}
+  .tile .tag{position:absolute;top:8px;left:8px}
+
+  .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 6px}
+  .search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:14px;cursor:pointer}
+  .tabs button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+
+  section.cat{scroll-margin-top:110px}
+  section.cat h2{font-size:16px;margin:18px 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  section.cat h2 small{font-weight:400;color:var(--carrot);font-size:13px;text-align:right}
+  .banner{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--carrot);color:#fff;border-radius:var(--r);padding:10px 14px;margin:0 0 8px}
+  .banner span{font-size:15px;opacity:.95}
+  .banner b{font-size:26px;letter-spacing:.06em}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);scroll-margin-top:120px;transition:background .6s}
+  .item:first-child{border-top:0}
+  .item.on{background:#F3F7EE}
+  .item.flash{background:#FFE9B8}
+  .emo{font-size:22px;width:28px;text-align:center;flex:none}
+  .name{flex:1;min-width:0}
+  .name b{font-weight:600;display:block;word-break:break-all}
+  .name > span{font-size:13px;color:var(--muted)}
+  .name .tag{font-size:11px;padding:0 6px;margin-left:2px}
+  .step{display:flex;align-items:center;gap:4px;flex:none}
+  .step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer}
+  .step button.plus{background:var(--green);border-color:var(--green);color:#fff}
+  .step button:disabled{opacity:.35;cursor:default}
+  .step output{min-width:48px;text-align:center;font-weight:700;font-size:15px}
+  .empty{padding:24px;text-align:center;color:var(--muted)}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--green-d);color:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+  .bar .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .bar .sum{flex:1;line-height:1.3}
+  .bar .sum b{font-size:18px}
+  .bar .sum span{display:block;font-size:12px;opacity:.8}
+  .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;background:var(--carrot);color:#fff}
+  .btn:disabled{background:#8A9A80;cursor:not-allowed}
+  .btn.line{background:#06C755}
+  .btn.ghost{background:#fff;color:var(--green-d);border:1px solid var(--line)}
+
+  dialog{border:0;border-radius:18px 18px 0 0;padding:0;width:100%;max-width:760px;margin:auto auto 0;max-height:92vh;background:var(--card);color:var(--ink)}
+  dialog::backdrop{background:rgba(30,40,25,.45)}
+  .sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet h2{margin:0 0 10px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+  .x{border:0;background:none;font-size:26px;cursor:pointer;line-height:1}
+  .field{margin:10px 0}
+  .field label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+  .field input[type=text],.field input[type=tel],.field textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;cursor:pointer;background:#fff;font-weight:600;font-size:14px}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label:has(input:checked){background:var(--green-l);border-color:var(--green);color:var(--green-d)}
+  .check{display:flex;gap:8px;align-items:center;font-size:14px}
+  pre.msg{white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:inherit;font-size:14px;line-height:1.6;margin:10px 0;max-height:30vh;overflow:auto}
+  .err{color:#B3261E;font-size:14px;font-weight:600;min-height:1.2em;margin:4px 0}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .actions .btn{flex:1;min-width:140px}
+  .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 0}
+  footer a{color:var(--green-d)}
+  .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+  .toast.show{opacity:.92}
+  @media (max-width:420px){
+    .step button{width:34px;height:34px}
+    .bar .btn{padding:12px 14px}
+    .banner b{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="images/logo.jpg" alt="綠格子 Logo">
+    <div>
+      <h1>綠格子・線上訂菜單</h1>
+      <p id="shopInfo"></p>
+    </div>
+  </header>
+
+  <div class="rules">
+    <b>當天 23:59 前訂，隔天 18:00 前送達。</b>週三、週六、週日不外送。<br>
+    勾好要的菜和數量，按「送出到 LINE」就會把整理好的訂單傳給綠格子。
+    <div class="eta" id="eta"></div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="找菜：例如 高麗菜、菇、玉米" maxlength="20" aria-label="搜尋品項">
+    <div class="tabs" id="tabs" role="toolbar" aria-label="分類"></div>
+  </div>
+
+  <main id="menu"></main>
+
+  <footer>
+    品項與價格以綠格子當日公告為準。<br>
+    你填的資料只存在這支手機的瀏覽器，不會上傳到任何地方。<br>
+    <a href="https://lin.ee/N1Rx9CO" target="_blank" rel="noopener">綠格子 LINE 官方帳號</a>
+  </footer>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="sum"><b id="barTotal">還沒選菜</b><span id="barSub">點 ＋ 加入要的菜</span></div>
+    <button class="btn" id="openCart" disabled>看訂單</button>
+  </div>
+</div>
+
+<dialog id="cart" aria-labelledby="cartTitle">
+  <div class="sheet">
+    <h2><span id="cartTitle">確認訂單</span><button class="x" id="closeCart" aria-label="關閉">×</button></h2>
+
+    <div class="field">
+      <label>取貨方式</label>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="deliver" checked>外送到府</label>
+        <label><input type="radio" name="mode" value="pickup">攤位自取</label>
+      </div>
+      <div class="eta" id="eta2" style="margin-top:8px"></div>
+    </div>
+
+    <div class="field">
+      <label for="who">怎麼稱呼你</label>
+      <input type="text" id="who" maxlength="20" placeholder="例如：林小姐、302 王太太" autocomplete="name">
+    </div>
+
+    <div class="field">
+      <label for="phone">手機號碼</label>
+      <input type="tel" id="phone" maxlength="13" placeholder="例如：0912-345-678" autocomplete="tel" inputmode="tel">
+    </div>
+
+    <div class="field">
+      <label class="check"><input type="checkbox" id="first"> 我是第一次訂，要附上送貨地址</label>
+      <input type="text" id="addr" maxlength="80" placeholder="送貨地址（含樓層）" style="display:none;margin-top:6px" autocomplete="street-address">
+    </div>
+
+    <div class="field">
+      <label for="note">備註（選填）</label>
+      <textarea id="note" rows="2" maxlength="120" placeholder="例如：高麗菜要小顆一點、放管理室"></textarea>
+    </div>
+
+    <label style="font-size:14px;font-weight:600">訊息預覽</label>
+    <pre class="msg" id="msg"></pre>
+    <div class="err" id="err" role="alert"></div>
+    <div class="actions">
+      <button class="btn line" id="send">送出到 LINE</button>
+      <button class="btn ghost" id="copy">複製訊息</button>
+    </div>
+    <p class="hint">電腦版 LINE 若沒有自動帶入文字，請按「複製訊息」再貼到綠格子的聊天室。</p>
+    <p class="hint"><button class="btn ghost" id="clear" style="padding:6px 12px;font-size:13px">清空購物籃</button></p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 資料區：老闆每天只要改這裡 ================= */
+const SHOP = {
+  lineId: '@045nqbjd',             // 綠格子 LINE 官方帳號 ID（lin.ee/N1Rx9CO）
+  address: '台中市南區建國北路一段150號',
+  hours: '14:00–19:00',
+  closedText: '週三公休',
+  deliverBy: '18:00',
+  noDeliveryDays: [3, 6, 0],       // 週三公休、週六、週日不外送
+  closedDays: [3],                 // 攤位週三公休（自取用）
+};
+
+// 本日福利品：每天改這裡；on:false 就整個隱藏
+const DEAL = { on: true, name: '格外品綜合蔬菜包', emo: '🎁', unit: '包', price: 100,
+  note: '外觀小瑕疵、一樣新鮮，數量有限', img: 'images/deal.jpg' };
+
+// 最上方四格（id 對應下方品項；沒有照片時會顯示圖示）
+const TILES = [
+  { item: '福壽山初秋高麗菜', img: 'images/cabbage.jpg', emo: '🥬' },
+  { item: '高山白花椰菜',     img: 'images/cauliflower.jpg', emo: '🥦' },
+  { item: '越南西芹',         img: 'images/celery.jpg', emo: '🌿' },
+  { item: 'DEAL' },
+];
+
+// 組合價：同一組內的品項可以混搭湊數
+const GROUPS = {
+  pick35:  { name:'35 元任選區', u:'份', unit: 35, n: 3, bundle: 100 },
+  pumpkin: { name:'貝貝南瓜', u:'顆', unit: 30, n: 2, bundle: 50 },
+  carrot:  { name:'履歷紅蘿蔔', u:'條', unit: 20, n: 2, bundle: 35 },
+  cucumber:{ name:'溫室小黃瓜', u:'條', unit: 15, n: 4, bundle: 50 },
+  corn:    { name:'玉米', u:'條', unit: 20, n: 3, bundle: 50 },
+  broc:    { name:'台灣綠花椰', u:'朵', unit: 25, n: 3, bundle: 70 },
+  bean:    { name:'高山敏豆', u:'包', unit: 60, n: 2, bundle: 100 },
+  ling:    { name:'鈴鈴卷', u:'包', unit: 80, n: 2, bundle: 150 },
+};
+
+const CATS = [
+  { id: 'deal', name: '本日福利品', note: '每天限量' },
+  { id: 'weigh', name: '秤重蔬菜', note: '以顆挑選，依實際重量計價' },
+  { id: 'pick35', name: '35 元任選區', tab: '35 元・三樣 100', banner: true },
+  { id: 'veg', name: '瓜果根莖' },
+  { id: 'mush', name: '菇菇・乾貨' },
+  { id: 'spice', name: '辛香料' },
+];
+
+/* 欄位：[分類, 品名, 圖示, 單位, 價格, 其他]
+   sw   = 秤重計價：客人以顆挑選，價格寫每斤，金額到貨秤重才算（不算進預估）
+   half = 可選半顆
+   w    = 以「斤」為單位，每次加減 0.5 斤（價格可預估）
+   g    = 組合價群組   pre = 需提前預訂（不算進預估，老闆回覆確認） */
+const ITEMS = [
+  ...(DEAL.on ? [['deal', DEAL.name, DEAL.emo, DEAL.unit, DEAL.price, { sub: DEAL.note }]] : []),
+
+  ['weigh','福壽山初秋高麗菜','🥬','顆',40,{sw:1,half:1,hi:1}],
+  ['weigh','韓國大白菜','🥬','顆',38,{sw:1,half:1}],
+  ['weigh','阿成南瓜','🎃','顆',30,{sw:1,half:1}],
+  ['weigh','台灣馬鈴薯','🥔','顆',60,{sw:1}],
+  ['weigh','苦瓜','🥒','顆',75,{sw:1}],
+  ['weigh','台灣山藥','🍠','顆',70,{sw:1}],
+  ['weigh','高山白花椰菜','🥦','顆',65,{sw:1,hi:1}],
+  ['weigh','越南西芹','🌿','顆',40,{sw:1}],
+  ['weigh','越南西芹（整箱）','📦','箱',0,{pre:1,sub:'箱購需提前預訂，綠格子回覆確認價格與到貨日'}],
+
+  ...['小白菜','芥藍芽心','秋葵','青江菜','娃娃菜','玉米筍','奶油白菜','茼萵','茄茉菜','甜豆','皇宮菜','A菜',
+      '高山菠菜','66地瓜（袋）','進口小洋芋（3顆）','杏鮑菇','高山羽衣甘藍','雪白菇','香菇','木耳','杏鮑菇頭','豆皮']
+     .map(n => ['pick35', n, '🥗', '份', 35, {g:'pick35', hi: n.startsWith('高山') ? 1 : 0}]),
+
+  ['veg','貝貝南瓜','🎃','顆',30,{g:'pumpkin',deal:'2 顆 $50'}],
+  ['veg','履歷紅蘿蔔','🥕','條',20,{g:'carrot',deal:'2 條 $35'}],
+  ['veg','溫室小黃瓜','🥒','條',15,{g:'cucumber',deal:'4 條 $50'}],
+  ['veg','甜玉米','🌽','條',20,{g:'corn',deal:'玉米任 3 條 $50'}],
+  ['veg','糯米玉米','🌽','條',20,{g:'corn',deal:'玉米任 3 條 $50'}],
+  ['veg','白龍王水果玉米','🌽','條',20,{g:'corn',deal:'玉米任 3 條 $50'}],
+  ['veg','台灣綠花椰','🥦','朵',25,{g:'broc',deal:'3 朵 $70'}],
+  ['veg','高山敏豆','🫛','包',60,{g:'bean',deal:'2 包 $100',hi:1}],
+  ['veg','水蓮','🌱','包',25],
+  ['veg','蘆筍','🌱','把',70],
+  ['veg','高山大豆苗','🌱','包',50,{hi:1}],
+  ['veg','高山蕃茄','🍅','顆',25,{hi:1}],
+  ['veg','高山櫛瓜','🥒','條',20,{hi:1}],
+  ['veg','高山朱姬水果椒','🫑','包',120,{hi:1}],
+
+  ['mush','洋菇','🍄','盒',80],
+  ['mush','巴西蘑菇','🍄','盒',80],
+  ['mush','金針菇','🍄','包',15],
+  ['mush','常嚐鴻禧菇','🍄','包',40],
+  ['mush','綜合乾香菇組合包','🍄','包',120],
+  ['mush','栗子','🌰','包',120],
+  ['mush','鈴鈴卷','🫓','包',80,{g:'ling',deal:'2 包 $150'}],
+
+  ['spice','薑','🫚','斤',160,{w:1}],
+  ['spice','蒜頭','🧄','包',70],
+  ['spice','北海道洋蔥','🧅','顆',20],
+  ['spice','朝天椒','🌶️','包',20],
+  ['spice','香菜','🌿','把',15],
+  ['spice','蔥','🌿','把',15],
+].map(([cat,name,emo,unit,price,o={}]) => ({ id: 'k' + hash(name), cat, name, emo, unit, price, ...o }));
+/* ============================================================== */
+
+function hash(s){ let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h.toString(36); }
+
+const KEY = 'greenbox-order-v2';
+const $ = s => document.querySelector(s);
+const state = loadState();
+let activeCat = 'all';
+
+function loadState(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY)) || {};
+    const qty = {};
+    if (s.qty && typeof s.qty === 'object')
+      for (const [k, v] of Object.entries(s.qty)) if (ITEMS.some(i => i.id === k) && v > 0 && v < 100) qty[k] = v;
+    return { qty, who: String(s.who || ''), phone: String(s.phone || ''), addr: String(s.addr || '') };
+  }catch(e){ return { qty:{}, who:'', phone:'', addr:'' }; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ---------- 時間：測試用可在網址加 ?now=2026-12-11T23:30 ---------- */
+function now(){
+  const p = new URLSearchParams(location.search).get('now');
+  const d = p ? new Date(p) : new Date();
+  return isNaN(d) ? new Date() : d;
+}
+const WD = ['日','一','二','三','四','五','六'];
+const fmt = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
+function nextDay(from, skip){
+  const d = new Date(from); d.setHours(0,0,0,0);
+  do { d.setDate(d.getDate()+1); } while (skip.includes(d.getDay()));
+  return d;
+}
+function etaText(mode){
+  const n = now();
+  if (mode === 'pickup'){
+    const d = nextDay(n, SHOP.closedDays);
+    return { short:`${fmt(d)} ${SHOP.hours} 到攤位自取`, warn: false };
+  }
+  const d = nextDay(n, SHOP.noDeliveryDays);
+  const plain = new Date(n); plain.setHours(0,0,0,0); plain.setDate(plain.getDate()+1);
+  return { short:`${fmt(d)} ${SHOP.deliverBy} 前送達`, warn: d.getTime() !== plain.getTime() };
+}
+
+/* ---------- 價格與數量 ---------- */
+const money = n => '$' + Math.round(n).toLocaleString('zh-TW');
+function qtyText(it, q){
+  if (it.half){
+    const whole = Math.floor(q), half = q % 1;
+    return whole ? `${whole} 顆${half ? '半' : ''}` : '半顆';
+  }
+  return (it.w ? String(q) : String(q | 0)) + ' ' + it.unit;
+}
+function priceLabel(it){
+  if (it.pre) return it.sub;
+  if (it.g === 'pick35') return '一份 $35';
+  if (it.sw) return `$${it.price}/斤・秤重計價` + (it.half ? '・可半顆' : '');
+  return `$${it.price}/${it.unit}` + (it.deal ? `｜${it.deal}` : '') + (it.sub ? `｜${it.sub}` : '');
+}
+function calc(){
+  const lines = [], pre = [], groupQty = {};
+  let total = 0, hasSw = false, hasW = false;
+  for (const it of ITEMS){
+    const q = state.qty[it.id] || 0;
+    if (!q) continue;
+    if (it.pre){ pre.push({ it, q }); continue; }
+    lines.push({ it, q });
+    if (it.sw){ hasSw = true; continue; }
+    if (it.g){ groupQty[it.g] = (groupQty[it.g] || 0) + q; continue; }
+    total += it.price * q; if (it.w) hasW = true;
+  }
+  const groupNotes = [];
+  for (const [g, q] of Object.entries(groupQty)){
+    const G = GROUPS[g];
+    const sets = Math.floor(q / G.n), rest = q % G.n;
+    const cost = sets * G.bundle + rest * G.unit;
+    total += cost;
+    if (sets) groupNotes.push({ g, q, cost, saved: q * G.unit - cost });
+  }
+  return { lines, pre, total, hasSw, hasW, groupNotes, count: lines.length };
+}
+
+/* ---------- 畫面 ---------- */
+function renderHeader(){
+  const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(SHOP.address);
+  $('#shopInfo').innerHTML = `高山蔬菜選品行｜<a href="${map}" target="_blank" rel="noopener">${SHOP.address}</a><br>營業 ${SHOP.hours}，${SHOP.closedText}`;
+}
+function renderTiles(){
+  $('#tiles').innerHTML = TILES.map(t => {
+    const isDeal = t.item === 'DEAL';
+    if (isDeal && !DEAL.on) return '';
+    const it = ITEMS.find(i => i.name === (isDeal ? DEAL.name : t.item));
+    if (!it) return '';
+    const img = isDeal ? DEAL.img : t.img, emo = isDeal ? DEAL.emo : t.emo;
+    const price = isDeal ? `$${it.price}/${it.unit}` : it.sw ? `$${it.price}/斤` : `$${it.price}/${it.unit}`;
+    return `<button class="tile ${isDeal ? 'deal' : ''}" data-jump="${it.id}" aria-label="跳到${it.name}">
+      <img src="${img}" alt="" onerror="this.parentElement.classList.add('noimg')">
+      <div class="ph" aria-hidden="true">${emo}</div>
+      ${isDeal ? '<span class="tag">本日福利品</span>' : it.hi ? '<span class="tag g">高山</span>' : ''}
+      <div class="cap"><b>${it.name}</b><span>${price}</span></div>
+    </button>`;
+  }).join('');
+}
+function renderTabs(){
+  const tabs = [{id:'all',name:'全部'},{id:'hi',name:'⛰ 高山直送'},...CATS.filter(c => c.id !== 'deal' || DEAL.on)];
+  $('#tabs').innerHTML = tabs.map(t => `<button data-cat="${t.id}" aria-pressed="${t.id===activeCat}">${t.tab || t.name}</button>`).join('');
+}
+function renderMenu(){
+  const kw = $('#q').value.trim();
+  const match = it => (!kw || it.name.includes(kw) || it.cat === 'mush' && kw.includes('菇')) &&
+    (activeCat === 'all' || (activeCat === 'hi' ? it.hi : it.cat === activeCat));
+  let html = '';
+  for (const c of CATS){
+    const items = ITEMS.filter(it => it.cat === c.id && match(it));
+    if (!items.length) continue;
+    html += `<section class="cat"><h2>${c.name}${c.note ? `<small>${c.note}</small>` : ''}</h2>` +
+      (c.banner ? `<div class="banner"><span>一份 $35</span><b>任選三樣 $100</b></div>` : '') +
+      `<div class="list">` +
+      items.map(it => {
+        const q = state.qty[it.id] || 0;
+        return `<div class="item ${q ? 'on' : ''}" id="row-${it.id}">
+          <div class="emo" aria-hidden="true">${it.emo}</div>
+          <div class="name"><b>${it.name}${it.hi ? ' <span class="tag g">高山</span>' : ''}${it.pre ? ' <span class="tag">預訂</span>' : ''}</b><span>${priceLabel(it)}</span></div>
+          <div class="step" data-id="${it.id}">
+            <button class="minus" aria-label="減少${it.name}" ${q ? '' : 'disabled'}>−</button>
+            <output>${q ? qtyText(it, q) : '0'}</output>
+            <button class="plus" aria-label="增加${it.name}">＋</button>
+          </div></div>`;
+      }).join('') + `</div></section>`;
+  }
+  $('#menu').innerHTML = html || `<div class="empty">找不到「${escapeHtml(kw)}」，換個關鍵字試試。</div>`;
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderBar(){
+  const r = calc();
+  const has = r.count || r.pre.length;
+  let main = '還沒選菜';
+  if (r.total) main = `約 ${money(r.total)}`;
+  else if (r.hasSw) main = '金額依秤重';
+  else if (r.pre.length) main = '只有預訂登記';
+  const sub = [];
+  if (r.count) sub.push(`已選 ${r.count} 樣`);
+  if (r.hasSw && r.total) sub.push('秤重品項另計');
+  if (r.pre.length) sub.push(`預訂 ${r.pre.length} 項`);
+  $('#barTotal').textContent = main;
+  $('#barSub').textContent = has ? sub.join('・') : '點 ＋ 加入要的菜';
+  $('#openCart').disabled = !has;
+  const e = etaText('deliver');
+  $('#eta').textContent = '現在下單：' + e.short + (e.warn ? '（遇不外送日，順延）' : '');
+  $('#eta').classList.toggle('warn', e.warn);
+}
+
+const digits = v => v.replace(/[\s\-()]/g, '');
+function fmtPhone(v){ const d = digits(v); return /^09\d{8}$/.test(d) ? `${d.slice(0,4)}-${d.slice(4,7)}-${d.slice(7)}` : v.trim(); }
+function mode(){ return document.querySelector('input[name=mode]:checked').value; }
+function buildMessage(){
+  const r = calc(), m = mode(), e = etaText(m);
+  const out = ['【綠格子 線上訂菜】'];
+  const who = $('#who').value.trim();
+  out.push('稱呼：' + (who || '（未填）'));
+  out.push('手機：' + (fmtPhone($('#phone').value) || '（未填）'));
+  out.push((m === 'pickup' ? '自取：' : '外送：') + e.short);
+  if (m === 'deliver' && $('#first').checked) out.push('第一次訂購，地址：' + ($('#addr').value.trim() || '（未填）'));
+  out.push('－－－－－－－－－－');
+  for (const { it, q } of r.lines) out.push(`${it.name} ${qtyText(it, q)}` + (it.sw ? `（秤重 $${it.price}/斤）` : ''));
+  if (r.lines.length) out.push('－－－－－－－－－－');
+  for (const n of r.groupNotes){
+    const G = GROUPS[n.g];
+    out.push(`${G.name}共 ${n.q} ${G.u}，組合價 ${money(n.cost)}（省 ${money(n.saved)}）`);
+  }
+  if (r.total) out.push(`預估金額：約 ${money(r.total)}` +
+    (r.hasSw ? '（不含秤重品項，秤重品項依實際重量計價）' : r.hasW ? '（秤重品項以實際重量計）' : ''));
+  else if (r.hasSw) out.push('金額：依實際重量計價');
+  if (r.pre.length){
+    out.push('【需提前預訂】');
+    for (const { it, q } of r.pre) out.push(`${it.name} ${qtyText(it, q)}（請回覆價格與到貨日）`);
+  }
+  const note = $('#note').value.trim();
+  if (note) out.push('備註：' + note);
+  return out.join('\n');
+}
+function validate(){
+  const r = calc();
+  if (!r.count && !r.pre.length) return '購物籃是空的，先回去選菜。';
+  if (!$('#who').value.trim()) return '請填稱呼，綠格子才知道是誰訂的。';
+  if (!$('#phone').value.trim()) return '請填手機號碼，送貨或缺貨時才聯絡得到你。';
+  if (!/^09\d{8}$/.test(digits($('#phone').value))) return '手機號碼格式不對，請填 09 開頭的 10 碼數字。';
+  if (mode() === 'deliver' && $('#first').checked && $('#addr').value.trim().length < 6) return '第一次訂購請填完整送貨地址。';
+  return '';
+}
+function renderCart(){
+  const m = mode(), e = etaText(m);
+  $('#eta2').textContent = e.short + (m === 'deliver' && e.warn ? '（遇不外送日，順延）' : '');
+  $('#eta2').classList.toggle('warn', m === 'deliver' && e.warn);
+  $('#addr').style.display = $('#first').checked && m === 'deliver' ? 'block' : 'none';
+  $('#first').closest('.field').style.display = m === 'deliver' ? '' : 'none';
+  $('#msg').textContent = buildMessage();
+  $('#err').textContent = '';
+}
+function renderAll(){ renderMenu(); renderBar(); }
+
+/* ---------- 互動 ---------- */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.step button');
+  if (!b) return;
+  const id = b.parentElement.dataset.id;
+  const it = ITEMS.find(i => i.id === id);
+  if (!it) return;
+  const stepBy = it.w || it.half ? 0.5 : 1;
+  let q = (state.qty[id] || 0) + (b.classList.contains('plus') ? stepBy : -stepBy);
+  q = Math.max(0, Math.min(99, Math.round(q * 2) / 2));
+  if (q) state.qty[id] = q; else delete state.qty[id];
+  save(); renderAll();
+});
+$('#tiles').addEventListener('click', ev => {
+  const t = ev.target.closest('.tile'); if (!t) return;
+  activeCat = 'all'; $('#q').value = ''; renderTabs(); renderMenu();
+  const row = document.getElementById('row-' + t.dataset.jump);
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1200);
+});
+$('#tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  activeCat = b.dataset.cat; renderTabs(); renderMenu();
+});
+$('#q').addEventListener('input', renderMenu);
+$('#openCart').addEventListener('click', () => {
+  $('#who').value = state.who; $('#phone').value = state.phone; $('#addr').value = state.addr;
+  renderCart(); $('#cart').showModal();
+});
+$('#closeCart').addEventListener('click', () => $('#cart').close());
+$('#cart').addEventListener('click', ev => { if (ev.target === $('#cart')) $('#cart').close(); });
+$('#cart').addEventListener('input', () => {
+  state.who = $('#who').value.trim(); state.phone = $('#phone').value.trim(); state.addr = $('#addr').value.trim(); save(); renderCart();
+});
+$('#send').addEventListener('click', () => {
+  const err = validate(); $('#err').textContent = err; if (err) return;
+  const text = buildMessage();
+  // 手機：直接打開綠格子官方帳號聊天室並帶入訊息
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+    location.href = `https://line.me/R/oaMessage/${SHOP.lineId}/?${encodeURIComponent(text)}`;
+    return;
+  }
+  // 電腦：LINE 網頁無法帶入文字，先自動複製，再打開官方帳號頁面
+  navigator.clipboard?.writeText(text).then(() => toast('訊息已複製，在 LINE 聊天室貼上送出即可'), () => {});
+  window.open(`https://line.me/R/ti/p/${SHOP.lineId}`, '_blank', 'noopener');
+});
+$('#copy').addEventListener('click', async () => {
+  const err = validate(); $('#err').textContent = err; if (err) return;
+  try{ await navigator.clipboard.writeText(buildMessage()); toast('已複製，貼到綠格子 LINE 就完成了'); }
+  catch(e){ const r = document.createRange(); r.selectNodeContents($('#msg')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('請長按選取的文字複製'); }
+});
+$('#clear').addEventListener('click', () => {
+  if (!confirm('確定清空購物籃？')) return;
+  state.qty = {}; save(); renderAll(); $('#cart').close();
+});
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); }
+
+renderHeader(); renderTiles(); renderTabs(); renderAll();
+</script>
+</body>
+</html>
