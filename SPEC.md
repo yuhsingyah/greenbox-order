@@ -1,7 +1,7 @@
 # 綠格子・線上訂菜單｜小工具規格說明
 
-- 工具連結：（GitHub Pages 網址，待上線後填入）
-- 原始碼：（GitHub repo 網址，待上線後填入）
+- 工具連結：https://yuhsingyah.github.io/greenbox-order/
+- 原始碼：https://github.com/yuhsingyah/greenbox-order
 
 ## 1. Goal
 
