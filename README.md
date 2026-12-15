@@ -11,9 +11,9 @@
 打開 `index.html`，找到「資料區：老闆每天只要改這裡」那一段：
 
 - `ITEMS`：品項、單位、價格
-- `DEAL`：本日福利品
-- `TILES`：最上方四格要放哪些菜
-- 照片放在 `images/`（`cauliflower.jpg`、`celery.jpg`、`deal.jpg` 放進去就會自動顯示）
+- `TILES`：最上方「本週主打」兩大格要放哪些菜（照片放在 `images/`）
+
+西芹照片取自 Wikimedia Commons 公有領域圖片 Celery_1.jpg。
 
 ## 測試用
 

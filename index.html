@@ -27,22 +27,26 @@
   .rules{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:8px 0 14px;font-size:14px}
   .rules b{color:var(--green-d)}
   .eta{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--green-l);font-weight:600;color:var(--green-d)}
+  .area{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px dashed var(--green);font-size:14px}
+  .area a{color:#06A84A;font-weight:700}
+  .req{color:#B3261E;font-size:13px;font-weight:700;margin-left:4px}
   .eta.warn{background:var(--carrot-l);color:#9A4513}
   .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--carrot);color:#fff;font-weight:600;vertical-align:2px}
   .tag.g{background:var(--green)}
 
   /* 最上方四格 */
+  .tiles-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px}
+  .tiles-head h2{margin:0;font-size:16px}
+  .tiles-head span{font-size:13px;color:var(--muted)}
   .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-  @media (min-width:640px){ .tiles{grid-template-columns:repeat(4,1fr)} }
-  .tile{position:relative;display:block;width:100%;padding:0;border:0;border-radius:var(--r);overflow:hidden;aspect-ratio:1/1;cursor:pointer;text-align:left;background:var(--green-l)}
+  .tile{position:relative;display:block;width:100%;padding:0;border:0;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;cursor:pointer;text-align:left;background:var(--green-l)}
   .tile img{width:100%;height:100%;object-fit:cover;display:block}
   .tile .ph{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:54px;background:linear-gradient(135deg,#E5EEDC,#CFE0C0)}
   .tile.noimg .ph{display:flex}
   .tile.noimg img{display:none}
-  .tile.deal{outline:3px solid var(--carrot);outline-offset:-3px}
-  .tile.deal .ph{background:linear-gradient(135deg,#FBE7D6,#F4C9A3)}
   .tile .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));line-height:1.3}
-  .tile .cap b{display:block;font-size:15px}
+  .tile .cap b{display:block;font-size:17px}
+  .tile .cap .go{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:99px;background:var(--carrot);color:#fff;font-size:13px;font-weight:700;opacity:1}
   .tile .cap span{font-size:12px;opacity:.95}
   .tile .tag{position:absolute;top:8px;left:8px}
 
@@ -129,9 +133,11 @@
     <b>當天 23:59 前訂，隔天 18:00 前送達。</b>週三、週六、週日不外送。<br>
     外送請記得留下<b>姓名、電話、地址（大樓名字、戶號）</b>，謝謝。<br>
     勾好要的菜和數量，按「送出到 LINE」就會把整理好的訂單傳給綠格子。
+    <div class="area">🚚 <b>外送範圍：市場周邊 3 公里內。</b>不確定在不在範圍內，可以先<a href="https://lin.ee/N1Rx9CO" target="_blank" rel="noopener">私訊官方 LINE</a> 詢問。</div>
     <div class="eta" id="eta"></div>
   </div>
 
+  <div class="tiles-head"><h2>本週主打</h2><span>點圖片直接跳到該品項</span></div>
   <div class="tiles" id="tiles"></div>
 
   <div class="tools">
@@ -166,21 +172,21 @@
         <label><input type="radio" name="mode" value="pickup">攤位自取</label>
       </div>
       <div class="eta" id="eta2" style="margin-top:8px"></div>
-      <p class="hint" id="deliverHint" style="color:#9A4513;font-size:14px;font-weight:600">外送請記得留下姓名、電話、地址（大樓名字、戶號），謝謝。</p>
+      <p class="hint" id="deliverHint" style="color:#9A4513;font-size:14px;font-weight:600">外送請記得留下姓名、電話、地址（大樓名字、戶號），謝謝。<br>外送範圍：市場周邊 3 公里內，不確定可先私訊官方 LINE 詢問。</p>
     </div>
 
     <div class="field">
-      <label for="who">姓名</label>
+      <label for="who">姓名<span class="req">＊必填</span></label>
       <input type="text" id="who" maxlength="20" placeholder="例如：林小姐" autocomplete="name">
     </div>
 
     <div class="field">
-      <label for="phone">電話（手機）</label>
+      <label for="phone">電話（手機）<span class="req">＊必填</span></label>
       <input type="tel" id="phone" maxlength="13" placeholder="例如：0912-345-678" autocomplete="tel" inputmode="tel">
     </div>
 
     <div class="field" id="addrField">
-      <label for="addr">地址（大樓名字、戶號）</label>
+      <label for="addr">地址（大樓名字、戶號）<span class="req">＊必填</span></label>
       <input type="text" id="addr" maxlength="80" placeholder="例如：○○路 12 號 ○○大樓 A 棟 5 樓之 2" autocomplete="street-address">
     </div>
 
@@ -215,16 +221,10 @@ const SHOP = {
   closedDays: [3],                 // 攤位週三公休（自取用）
 };
 
-// 本日福利品：每天改這裡；on:false 就整個隱藏
-const DEAL = { on: true, name: '格外品綜合蔬菜包', emo: '🎁', unit: '包', price: 100,
-  note: '外觀小瑕疵、一樣新鮮，數量有限', img: 'images/deal.jpg' };
-
-// 最上方四格（id 對應下方品項；沒有照片時會顯示圖示）
+// 最上方「本週主打」兩大格（item 要和下方品名一樣；沒有照片時會顯示圖示）
 const TILES = [
   { item: '福壽山初秋高麗菜', img: 'images/cabbage.jpg', emo: '🥬' },
-  { item: '高山白花椰菜',     img: 'images/cauliflower.jpg', emo: '🥦' },
   { item: '越南西芹',         img: 'images/celery.jpg', emo: '🌿' },
-  { item: 'DEAL' },
 ];
 
 // 組合價：同一組內的品項可以混搭湊數
@@ -240,7 +240,6 @@ const GROUPS = {
 };
 
 const CATS = [
-  { id: 'deal', name: '本日福利品', note: '每天限量' },
   { id: 'weigh', name: '秤重蔬菜', note: '以顆挑選，依實際重量計價' },
   { id: 'pick35', name: '35 元任選區', tab: '35 元・三樣 100', banner: true },
   { id: 'veg', name: '瓜果根莖' },
@@ -254,8 +253,6 @@ const CATS = [
    w    = 以「斤」為單位，每次加減 0.5 斤（價格可預估）
    g    = 組合價群組   pre = 需提前預訂（不算進預估，老闆回覆確認） */
 const ITEMS = [
-  ...(DEAL.on ? [['deal', DEAL.name, DEAL.emo, DEAL.unit, DEAL.price, { sub: DEAL.note }]] : []),
-
   ['weigh','福壽山初秋高麗菜','🥬','顆',40,{sw:1,half:1,hi:1}],
   ['weigh','韓國大白菜','🥬','顆',38,{sw:1,half:1}],
   ['weigh','阿成南瓜','🎃','顆',30,{sw:1,half:1}],
@@ -389,22 +386,19 @@ function renderHeader(){
 }
 function renderTiles(){
   $('#tiles').innerHTML = TILES.map(t => {
-    const isDeal = t.item === 'DEAL';
-    if (isDeal && !DEAL.on) return '';
-    const it = ITEMS.find(i => i.name === (isDeal ? DEAL.name : t.item));
+    const it = ITEMS.find(i => i.name === t.item);
     if (!it) return '';
-    const img = isDeal ? DEAL.img : t.img, emo = isDeal ? DEAL.emo : t.emo;
-    const price = isDeal ? `$${it.price}/${it.unit}` : it.sw ? `$${it.price}/斤` : `$${it.price}/${it.unit}`;
-    return `<button class="tile ${isDeal ? 'deal' : ''}" data-jump="${it.id}" aria-label="跳到${it.name}">
-      <img src="${img}" alt="" onerror="this.parentElement.classList.add('noimg')">
-      <div class="ph" aria-hidden="true">${emo}</div>
-      ${isDeal ? '<span class="tag">本日福利品</span>' : it.hi ? '<span class="tag g">高山</span>' : ''}
-      <div class="cap"><b>${it.name}</b><span>${price}</span></div>
+    const price = it.sw ? `$${it.price}/斤・秤重計價` : `$${it.price}/${it.unit}`;
+    return `<button class="tile" data-jump="${it.id}" aria-label="挑選${it.name}">
+      <img src="${t.img}" alt="${it.name}" onerror="this.parentElement.classList.add('noimg')">
+      <div class="ph" aria-hidden="true">${t.emo}</div>
+      ${it.hi ? '<span class="tag g">高山</span>' : ''}
+      <div class="cap"><b>${it.name}</b><span>${price}</span><br><span class="go">點我挑選 →</span></div>
     </button>`;
   }).join('');
 }
 function renderTabs(){
-  const tabs = [{id:'all',name:'全部'},{id:'hi',name:'⛰ 高山直送'},...CATS.filter(c => c.id !== 'deal' || DEAL.on)];
+  const tabs = [{id:'all',name:'全部'},{id:'hi',name:'⛰ 高山直送'},...CATS];
   $('#tabs').innerHTML = tabs.map(t => `<button data-cat="${t.id}" aria-pressed="${t.id===activeCat}">${t.tab || t.name}</button>`).join('');
 }
 function renderMenu(){
